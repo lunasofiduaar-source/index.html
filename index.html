@@ -524,7 +524,7 @@
                 e.pulsacion += 0.05;
                 let escala = 1 + Math.sin(e.pulsacion) * 0.2;
 
-                if (indice === autumn && !nivelCompletado) {
+                if (indice === siguienteEstrellaIndice && !nivelCompletado) {
                     ctx.shadowColor = "#ffffff";
                     ctx.shadowBlur = 15;
                     ctx.fillStyle = "#ffffff";
@@ -552,10 +552,6 @@
                     ctx.fill();
                 }
             });
-
-            if (indice === siguienteEstrellaIndice && !nivelCompletado) {
-                // ... (mantiene la lógica intacta)
-            }
 
             requestAnimationFrame(renderizar);
         }
