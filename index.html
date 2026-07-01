@@ -1,0 +1,632 @@
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uniendo Estrellas</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #03030c;
+            font-family: 'Courier New', Courier, monospace;
+            color: #ffffff;
+        }
+
+        #app-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* --- PANTALLA INICIAL DE PLAY --- */
+        #pantalla-play-inicial {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #03030c;
+            z-index: 20;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 1;
+            transition: opacity 1.5s ease-in-out;
+        }
+
+        .btn-play-grande {
+            background: transparent;
+            border: 2px solid #ffffff;
+            color: #ffffff;
+            padding: 20px 50px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            font-weight: bold;
+            transition: all 0.4s ease;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-play-grande:hover {
+            background-color: #ffffff;
+            color: #03030c;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.6);
+            transform: scale(1.05);
+        }
+
+        /* --- PANTALLA DE INTRODUCCIÓN / CRÉDITOS --- */
+        #intro-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #03030c;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 1;
+            transition: opacity 2s ease-in-out;
+        }
+
+        .credito-marca, .titulo-juego {
+            position: absolute;
+            text-align: center;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: opacity 1.5s ease-in-out, transform 1.5s ease-in-out;
+            padding: 20px;
+        }
+
+        .credito-marca h2 {
+            font-size: 1.1rem;
+            letter-spacing: 6px;
+            color: #8da3ff;
+            text-transform: uppercase;
+            font-weight: 300;
+        }
+        
+        .credito-marca p {
+            font-size: 0.75rem;
+            letter-spacing: 4px;
+            color: rgba(255, 255, 255, 0.4);
+            margin-top: 8px;
+            text-transform: uppercase;
+        }
+
+        .titulo-juego h1 {
+            font-size: 2.5rem;
+            letter-spacing: 8px;
+            color: #ffffff;
+            text-transform: uppercase;
+            text-shadow: 0 0 25px rgba(255, 255, 255, 0.6), 0 0 50px rgba(141, 163, 255, 0.3);
+            font-weight: bold;
+        }
+
+        .mostrar-elemento {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* --- PANTALLA EXPLICATIVA DE OBJETIVO --- */
+        #pantalla-objetivo {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(3, 3, 12, 0.95);
+            z-index: 9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.5s ease-in-out;
+            padding: 30px;
+            text-align: center;
+        }
+
+        #pantalla-objetivo.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .contenedor-objetivo {
+            max-width: 550px;
+        }
+
+        .titulo-objetivo {
+            font-size: 1.6rem;
+            letter-spacing: 4px;
+            color: #96aaff;
+            text-transform: uppercase;
+            margin-bottom: 25px;
+            text-shadow: 0 0 10px rgba(150, 170, 255, 0.3);
+        }
+
+        .texto-objetivo {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: #e2e2e2;
+            letter-spacing: 1px;
+            margin-bottom: 40px;
+        }
+
+        /* --- INTERFAZ DEL JUEGO --- */
+        #indicador-nivel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.5);
+            z-index: 3;
+            text-transform: uppercase;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+        }
+
+        #instrucciones {
+            position: absolute;
+            top: 30px;
+            width: 100%;
+            text-align: center;
+            font-size: 0.9rem;
+            letter-spacing: 3px;
+            color: rgba(255, 255, 255, 0.7);
+            z-index: 2;
+            pointer-events: none;
+            text-transform: uppercase;
+            padding: 0 10px;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+        }
+
+        .interfaz-activa {
+            opacity: 1 !important;
+        }
+
+        /* --- PANTALLA DE HISTORIA --- */
+        #pantalla-mensaje {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, #090914 0%, #020207 100%);
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.5s ease-in-out;
+            padding: 30px;
+            text-align: center;
+            overflow-y: auto;
+        }
+
+        #pantalla-mensaje.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .contenedor-texto {
+            max-width: 600px;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding-right: 10px;
+            transform: translateY(20px);
+            transition: transform 1.5s cubic-bezier(0.1, 1, 0.1, 1);
+        }
+
+        #pantalla-mensaje.visible .contenedor-texto {
+            transform: translateY(0);
+        }
+
+        .titulo-historia {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: #d1d5ff;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            text-shadow: 0 0 15px rgba(209, 213, 255, 0.4);
+        }
+
+        .texto-historia {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #e2e2e2;
+            letter-spacing: 1px;
+            margin-bottom: 40px;
+        }
+
+        .btn-siguiente {
+            background: transparent;
+            border: 1px solid #ffffff;
+            color: #ffffff;
+            padding: 12px 28px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+
+        .btn-siguiente:hover {
+            background-color: #ffffff;
+            color: #03030c;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="musica-juego" loop crossorigin="anonymous">
+        <source id="audio-src" src="https://www.image2url.com/r2/default/audio/1782862486370-88014bc9-8b04-456d-a97d-e9a5c0f0dd8b.mp3" type="audio/mpeg">
+        Tu navegador no soporta audio.
+    </audio>
+
+    <div id="pantalla-play-inicial">
+        <button class="btn-play-grande" onclick="document.getElementById('musica-juego').play(); iniciarTodoElSistema();">🌟</button>
+    </div>
+
+    <div id="app-container">
+        
+        <div id="intro-overlay">
+            <div id="logo-estudio" class="credito-marca">
+                <h2>lUNA'S STUDIOS</h2>
+                <p>Interactive Galaxy</p>
+                <p>Presenta</p>
+            </div>
+            <div id="logo-juego" class="titulo-juego">
+                <h1>UNIENDO ESTRELLAS</h1>
+            </div>
+        </div>
+
+        <div id="pantalla-objetivo">
+            <div class="contenedor-objetivo">
+                <h2 class="titulo-objetivo">Objetivo del Viaje</h2>
+                <p class="texto-objetivo">
+                    Bienvenida. El objetivo de este juego es viajar a través de las estrellas para reconstruir los fragmentos de una historia compartida.<br><br>
+                    Deberás tocar los astros brillantes en el orden correcto para trazar caminos de luz, superando niveles hasta revelar la constelación completa que define algunas de las razones más importantes por la cuales haré la pregunta que está al final de este juego.
+                </p>
+                <button class="btn-siguiente" onclick="comenzarJuegoReal()">Comenzar Viaje</button>
+            </div>
+        </div>
+
+        <div id="indicador-nivel"> Primera Parte</div>
+        <div id="instrucciones">Toca las estrellas brillantes en orden</div>
+
+        <canvas id="cielo"></canvas>
+
+        <div id="pantalla-mensaje">
+            <div class="contenedor-texto">
+                <h1 id="historia-titulo" class="titulo-historia"></h1>
+                <p id="historia-texto" class="texto-historia"></p>
+                <button id="btn-accion" class="btn-siguiente" onclick="avanzarNivel()">Siguiente Nivel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('cielo');
+        const ctx = canvas.getContext('2d');
+        const miAudio = document.getElementById('musica-juego');
+        
+        // Elementos de Control Inicial
+        const pantallaPlayInicial = document.getElementById('pantalla-play-inicial');
+        const overlay = document.getElementById('intro-overlay');
+        const logoEstudio = document.getElementById('logo-estudio');
+        const logoJuego = document.getElementById('logo-juego');
+        const pantallaObjetivo = document.getElementById('pantalla-objetivo');
+        
+        // Elementos UI Juego
+        const pantallaMensaje = document.getElementById('pantalla-mensaje');
+        const txtTitulo = document.getElementById('historia-titulo');
+        const txtTexto = document.getElementById('historia-texto');
+        const btnAccion = document.getElementById('btn-accion');
+        const txtNivel = document.getElementById('indicador-nivel');
+        const txtInstrucciones = document.getElementById('instrucciones');
+
+        let nivelActual = 1;
+        let estrellasConstelacion = [];
+        let estrellasFondo = [];
+        let siguienteEstrellaIndice = 0;
+        let nivelCompletado = false;
+        let juegoIniciado = false; 
+
+        // Base de datos de los 5 niveles
+        const datosNiveles = {
+            1: {
+                titulo: "Conocerte",
+                texto: "Al igual que la creación de la galaxia, una hermosa coincidencia fue lo que hizo que tú y yo iniciáramos este camino juntas. Conocerte fue mi primera razón para amarte. Desde el primer momento, cada milímetro de ti me fascinó: la perfección de tus ojos, la hermosura de tu voz y todas esas maravillosas rarezas que descubrimos que teníamos en común. Contigo encontré a alguien que me entiende a la perfección, que se ríe de mis chistes y comparte mi manera de ver el mundo. Encontré a mi mejor amiga, la persona perfecta a quien confiarle un secreto o pedirle un abrazo. Por eso, esa hermosa coincidencia de conocerte siempre será mi primera y más grande razón.",
+                instrucciones: "Une los puntos para formar el Carro",
+                estrellas: [
+                    { x: 0.25, y: 0.30 }, { x: 0.35, y: 0.33 }, 
+                    { x: 0.44, y: 0.40 }, { x: 0.52, y: 0.48 },
+                    { x: 0.50, y: 0.65 }, { x: 0.68, y: 0.65 },
+                    { x: 0.72, y: 0.48 }, { x: 0.52, y: 0.48 }
+                ]
+            },
+            2: {
+                titulo: "Tu alma",
+                texto: "Encontrar a una persona como tú es prácticamente imposible. Eres alguien a quien empecé a querer desde el primer minuto; esa mujer llena de talento, inteligencia y con el don de dar los mejores abrazos. Eres la persona más empática y generosa del mundo, y el ser humano perfecto para compartir un chisme. Hay miles de virtudes que te representan, pero hay una que necesito destacar por encima de todas: lo hermoso que sabes amar. Tu amor es lo más bonito que he experimentado jamás. Tus detalles, tus abrazos, tus palabras y cada pequeño gesto construyen ese cariño tan puro que das. Tu alma está repleta de luz y de amor, y esa es, sin duda, otra gran razón para amarte.",
+                instrucciones: "Une los puntos y forma los corazones",
+                estrellas: [
+                    { x: 0.40, y: 0.40 }, { x: 0.45, y: 0.33 }, { x: 0.50, y: 0.40 },
+                    { x: 0.45, y: 0.52 }, { x: 0.40, y: 0.40 },
+                    { x: 0.50, y: 0.50 }, { x: 0.55, y: 0.43 }, { x: 0.60, y: 0.50 },
+                    { x: 0.55, y: 0.62 }, { x: 0.50, y: 0.50 }
+                ]
+            },
+            3: {
+                titulo: "La primera vez",
+                texto: "Hay infinitas cosas que se hacen por primera vez en la vida, y en mi lista, tu nombre aparece constantemente. No son momentos cualquiera; son los mejores instantes de mi existencia, esos donde he sentido con más fuerza. Contigo supe lo que es el amor de verdad y lo que significa amar bien a alguien. Me regalaste innumerables momentos llenos de felicidad y primeras veces inolvidables. Y aunque hay una primera vez que ahora se convertirá en una segunda, creo que vale la pena recordarla por lo que siempre fue: el camino que nos permitió transformarnos en la mejor versión de ambas. Esa primera vez que me regalaste, junto a todo lo que experimenté en ella, es otra hermosa razón que siempre valdrá la pena mencionar.",
+                instrucciones: "Une las 3 estrellas del Cinturón de Orión",
+                estrellas: [
+                    { x: 0.40, y: 0.40 },
+                    { x: 0.50, y: 0.50 },
+                    { x: 0.60, y: 0.60 }
+                ]
+            },
+            4: {
+                titulo: "La Incertidumbre",
+                texto: "Hay un espacio en blanco en nuestra historia; un espacio que fue importante, y diría que indispensable, para poder continuar con todo esto. Ese «vacío» nos permitió volver a empezar, pero esta vez con más fuerza. Fue por eso que quisimos volver a intentarlo, porque nos dimos cuenta de que vale la pena luchar por quien de verdad vale la vida.",
+                instrucciones: "Toca el vacío oscuro de la pantalla...",
+                estrellas: []
+            },
+            5: {
+                titulo: "El Destino",
+                texto: "Ahora quien tiene que decir las palabras no será una constelación sino un asteroide.",
+                instrucciones: "Traza las iniciales L y A",
+                estrellas: [
+                    { x: 0.30, y: 0.40 }, { x: 0.30, y: 0.65 }, { x: 0.45, y: 0.65 },
+                    { x: 0.55, y: 0.65 }, { x: 0.65, y: 0.35 }, { x: 0.75, y: 0.65 },
+                    { x: 0.70, y: 0.53 }, { x: 0.60, y: 0.53 }
+                ]
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            dimensionarCanvas();
+            renderizar();
+        });
+
+        function iniciarTodoElSistema() {
+            pantallaPlayInicial.style.opacity = '0';
+            setTimeout(() => {
+                pantallaPlayInicial.style.display = 'none';
+            }, 1500);
+
+            setTimeout(() => {
+                logoEstudio.classList.add('mostrar-elemento');
+            }, 500);
+
+            setTimeout(() => {
+                logoEstudio.classList.remove('mostrar-elemento');
+            }, 2500);
+
+            setTimeout(() => {
+                logoJuego.classList.add('mostrar-elemento');
+            }, 4300);
+
+            setTimeout(() => {
+                logoJuego.classList.remove('mostrar-elemento');
+                
+                setTimeout(() => {
+                    overlay.style.opacity = '0';
+                    pantallaObjetivo.classList.add('visible');
+                    setTimeout(() => {
+                        overlay.style.display = 'none';
+                    }, 2000);
+                }, 1000);
+            }, 6800);
+        }
+
+        function comenzarJuegoReal() {
+            pantallaObjetivo.classList.remove('visible');
+            
+            setTimeout(() => {
+                txtNivel.classList.add('interfaz-activa');
+                txtInstrucciones.classList.add('interfaz-activa');
+                juegoIniciado = true; 
+            }, 1000);
+        }
+
+        function dimensionarCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            cargarNivel(nivelActual);
+            generarEstrellasFondo();
+        }
+
+        function cargarNivel(num) {
+            const datos = datosNiveles[num];
+            txtNivel.innerText = `Nivel ${num}`;
+            txtInstrucciones.innerText = datos.instrucciones;
+            siguienteEstrellaIndice = 0;
+            nivelCompletado = false;
+
+            const w = canvas.width;
+            const h = canvas.height;
+
+            estrellasConstelacion = datos.estrellas.map(e => ({
+                x: e.x * w,
+                y: e.y * h,
+                radio: 6,
+                pulsacion: Math.random() * Math.PI
+            }));
+        }
+
+        function generarEstrellasFondo() {
+            estrellasFondo = [];
+            const cantidad = Math.floor((canvas.width * canvas.height) / 8000);
+            for (let i = 0; i < cantidad; i++) {
+                estrellasFondo.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radio: Math.random() * 1.8,
+                    velocidadTitilo: 0.02 + Math.random() * 0.04,
+                    fase: Math.random() * Math.PI
+                });
+            }
+        }
+
+        function renderizar() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            estrellasFondo.forEach(ef => {
+                ef.fase += ef.velocidadTitilo;
+                let opacidad = 0.1 + (Math.sin(ef.fase) + 1) / 2 * 0.8;
+                ctx.fillStyle = `rgba(255, 255, 255, ${opacidad})`;
+                ctx.beginPath();
+                ctx.arc(ef.x, ef.y, ef.radio, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            if (estrellasConstelacion.length > 0) {
+                ctx.lineWidth = 2;
+                for (let i = 0; i < siguienteEstrellaIndice; i++) {
+                    if (i + 1 < estrellasConstelacion.length) {
+                        ctx.beginPath();
+                        ctx.moveTo(estrellasConstelacion[i].x, estrellasConstelacion[i].y);
+                        ctx.lineTo(estrellasConstelacion[i+1].x, estrellasConstelacion[i+1].y);
+                        ctx.strokeStyle = "rgba(150, 170, 255, 0.85)";
+                        ctx.shadowColor = "#96aaff";
+                        ctx.shadowBlur = 10;
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            estrellasConstelacion.forEach((e, indice) => {
+                e.pulsacion += 0.05;
+                let escala = 1 + Math.sin(e.pulsacion) * 0.2;
+
+                if (indice === autumn && !nivelCompletado) {
+                    ctx.shadowColor = "#ffffff";
+                    ctx.shadowBlur = 15;
+                    ctx.fillStyle = "#ffffff";
+                    ctx.beginPath();
+                    ctx.arc(e.x, e.y, e.radio * escala * 1.2, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.arc(e.x, e.y, e.radio * 3 * escala, 0, Math.PI * 2);
+                    ctx.stroke();
+                } else if (indice < siguienteEstrellaIndice || nivelCompletado) {
+                    ctx.shadowColor = "#a6b9ff";
+                    ctx.shadowBlur = 10;
+                    ctx.fillStyle = "#e0e6ff";
+                    ctx.beginPath();
+                    ctx.arc(e.x, e.y, e.radio, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.shadowBlur = 0;
+                    ctx.fillStyle = "rgba(255, 255, 255, 0.2)";
+                    ctx.beginPath();
+                    ctx.arc(e.x, e.y, e.radio * 0.8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+
+            if (indice === siguienteEstrellaIndice && !nivelCompletado) {
+                // ... (mantiene la lógica intacta)
+            }
+
+            requestAnimationFrame(renderizar);
+        }
+
+        function manejarInteraccion(clientX, clientY) {
+            if (!juegoIniciado || nivelCompletado) return;
+
+            if (nivelActual === 4) {
+                completarEtapa();
+                return;
+            }
+
+            if (siguienteEstrellaIndice >= estrellasConstelacion.length) return;
+
+            const objetivo = estrellasConstelacion[siguienteEstrellaIndice];
+            const dx = clientX - objetivo.x;
+            const dy = clientY - objetivo.y;
+            const distancia = Math.sqrt(dx * dx + dy * dy);
+
+            if (distancia < 45) {
+                siguienteEstrellaIndice++;
+                
+                if (siguienteEstrellaIndice === estrellasConstelacion.length) {
+                    completarEtapa();
+                }
+            }
+        }
+
+        function completarEtapa() {
+            nivelCompletado = true;
+            const datos = datosNiveles[nivelActual];
+
+            txtTitulo.innerText = datos.titulo;
+            txtTexto.innerText = datos.texto;
+
+            if (nivelActual === 5) {
+                btnAccion.innerText = "Fin de la Historia";
+            } else {
+                btnAccion.innerText = "Siguiente Nivel";
+            }
+
+            setTimeout(() => {
+                pantallaMensaje.classList.add('visible');
+            }, 800);
+        }
+
+        function avanzarNivel() {
+            if (nivelActual < 5) {
+                nivelActual++;
+                pantallaMensaje.classList.remove('visible');
+                cargarNivel(nivelActual);
+            } else {
+                nivelActual = 1;
+                pantallaMensaje.classList.remove('visible');
+                cargarNivel(nivelActual);
+            }
+        }
+
+        window.addEventListener('click', (e) => {
+            if (e.target.tagName !== 'BUTTON') {
+                manejarInteraccion(e.clientX, e.clientY);
+            }
+        });
+
+        window.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 0 && e.target.tagName !== 'BUTTON') {
+                manejarInteraccion(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        });
+
+        window.addEventListener('resize', dimensionarCanvas);
+    </script>
+</body>
+</html>
